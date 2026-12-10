@@ -34,6 +34,31 @@
   /* 复选框里的钩 */
   --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
 
+  /*
+   * 材质三档（苹果的做法：越大、越"结构性"的面越厚——模糊更重、底色更实、影子更深）
+   *   厚  侧边栏、播放条、弹窗：把页面分区，最稳
+   *   中  页面里的内容卡片
+   *   薄  卡片上再浮起来的小东西：分段按钮的选中块、标签
+   */
+  --blur-thick: blur(40px) saturate(180%);
+  --blur-regular: blur(24px) saturate(165%);
+  --blur-thin: blur(12px) saturate(150%);
+  --shell-extra: 12%;                   /* 侧边栏比卡片实多少 */
+
+  /*
+   * 弹簧曲线（用 CSS linear() 把真实的弹簧运动采样成缓动），参数按苹果的「阻尼比 + 响应时间」给：
+   *   spring        阻尼 1.0、响应 0.35s：不回弹，大多数界面动画用它
+   *   spring-fast   阻尼 1.0、响应 0.22s：按下、悬停这类小反馈
+   *   spring-bounce 阻尼 0.8、响应 0.35s：只给带惯性的动作（甩、拖完松手）
+   * 时长是弹簧自然停稳的时间，不是"设计出来的时长"
+   */
+  --ease-spring: linear(0, 0.0201, 0.07, 0.1374, 0.2135, 0.2926, 0.3705, 0.4448, 0.514, 0.5772, 0.6341, 0.6849, 0.7297, 0.769, 0.8032, 0.8328, 0.8584, 0.8803, 0.899, 0.915, 0.9286, 0.9401, 0.9498, 0.958, 0.9649, 0.9707, 0.9756, 0.9797, 0.9831, 0.986, 0.9884, 0.9903, 0.992, 0.9934, 0.9945, 0.9955, 0.9962, 0.9969, 0.9974, 0.9979, 1);
+  --dur-spring: 480ms;
+  --ease-spring-fast: linear(0, 0.0199, 0.0693, 0.1361, 0.2118, 0.2903, 0.3679, 0.442, 0.511, 0.5741, 0.6311, 0.6819, 0.7268, 0.7663, 0.8007, 0.8305, 0.8562, 0.8783, 0.8973, 0.9134, 0.9271, 0.9388, 0.9487, 0.957, 0.9641, 0.97, 0.9749, 0.9791, 0.9826, 0.9855, 0.988, 0.99, 0.9917, 0.9931, 0.9943, 0.9953, 0.9961, 0.9968, 0.9973, 0.9978, 1);
+  --dur-spring-fast: 300ms;
+  --ease-spring-bounce: linear(0, 0.0183, 0.0657, 0.1324, 0.2108, 0.295, 0.3805, 0.4638, 0.5428, 0.6158, 0.6821, 0.741, 0.7927, 0.8373, 0.8753, 0.9071, 0.9333, 0.9546, 0.9717, 0.9849, 0.9951, 1.0026, 1.008, 1.0116, 1.0138, 1.0149, 1.0152, 1.0148, 1.0141, 1.0131, 1.0119, 1.0106, 1.0093, 1.008, 1.0068, 1.0057, 1.0048, 1.0039, 1.0031, 1.0024, 1);
+  --dur-spring-bounce: 450ms;
+
   color-scheme: light;
 }
 
@@ -220,11 +245,16 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* 标题用大字号那款字体，换行时两行尽量一样长；正文换行时不在最后一行只剩一两个字 */
+  /* 标题用大字号那款字体，换行时两行尽量一样长；正文换行时不在最后一行只剩一两个字。
+     字距跟着字号走：字越大越收紧一点，小字保持原样（中文本身是方块字，收得很克制） */
   h1, h2, h3 {
     font-family: var(--font-display);
     text-wrap: balance;
   }
+  h1 { letter-spacing: -0.012em; }
+  h2, h3 { letter-spacing: -0.006em; }
+  /* 大号数字（统计、日期）：拉丁字形放大后字间显得松，收紧更多 */
+  .tabular-nums.font-display, .font-display .tabular-nums { letter-spacing: -0.025em; }
   p {
     text-wrap: pretty;
   }
@@ -276,17 +306,27 @@
     cursor: pointer;
     border-radius: 5px;
     border: 1.5px solid color-mix(in oklab, var(--ink) 38%, transparent);
-    background: color-mix(in oklab, var(--ink) 5%, transparent) center / 78% no-repeat;
-    transition: background-color 0.12s, border-color 0.12s;
+    background: color-mix(in oklab, var(--ink) 5%, transparent) center / 0% no-repeat;
+    /* 钩的颜色跟主题走：浅色主题是白钩，深色主题是深色钩，和强调色都分得开 */
+    background-image: var(--check);
+    transition:
+      background-color 0.12s,
+      border-color 0.12s,
+      background-size var(--dur-spring-fast) var(--ease-spring-fast),
+      transform var(--dur-spring-fast) var(--ease-spring-fast);
   }
   input[type="checkbox"]:hover {
     border-color: var(--brand);
   }
+  /* 按下的一瞬间就缩一下，不等松手 */
+  input[type="checkbox"]:active {
+    transform: scale(0.86);
+  }
+  /* 勾上：底色填满，钩从中间长出来 */
   input[type="checkbox"]:checked {
     border-color: var(--brand);
     background-color: var(--brand);
-    /* 钩的颜色跟主题走：浅色主题是白钩，深色主题是深色钩，和强调色都分得开 */
-    background-image: var(--check);
+    background-size: 78%;
   }
 }
 
@@ -297,33 +337,58 @@
  *   glass-strong  弹窗和浮层：实得多，保证里面的表单读得清
  * 圆角分层：外壳和弹窗 24px、内容块 20px、控件 10px、标签全圆。
  */
+/* 外壳（侧边栏、播放条）：厚材质，比卡片实一档，把"导航"和"内容"分开 */
 @utility glass {
   border: 1px solid var(--edge);
-  background-color: color-mix(in oklab, var(--glass) var(--glass-fill), transparent);
+  background-color: color-mix(in oklab, var(--glass) calc(var(--glass-fill) + var(--shell-extra)), transparent);
   box-shadow: var(--glass-hi), var(--glass-shadow);
-  backdrop-filter: blur(26px) saturate(160%);
+  backdrop-filter: var(--blur-thick);
 }
+/* 内容卡片：中等材质 */
 @utility card {
   border-radius: 20px;
   padding: 1rem;
   border: 1px solid var(--edge);
   background-color: color-mix(in oklab, var(--glass) var(--glass-fill), transparent);
   box-shadow: var(--glass-hi), var(--glass-shadow);
-  backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: var(--blur-regular);
 }
+/* 弹窗和浮层：最厚、最实，里面的表单要读得清 */
 @utility glass-strong {
   border: 1px solid var(--edge);
   background-color: var(--dialog);
   box-shadow: var(--glass-hi), var(--dialog-shadow);
-  backdrop-filter: blur(36px) saturate(160%);
+  backdrop-filter: var(--blur-thick);
 }
-/* 可以点开的内容块：悬停时边缘亮起来，不位移 */
+/* 可以点开的内容块：悬停时边缘亮起来、材质实一点；按下的瞬间轻轻往里一缩，松手弹回 */
 @utility card-link {
-  transition: border-color 0.15s, background-color 0.15s;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    transform var(--dur-spring-fast) var(--ease-spring-fast);
   &:hover {
     border-color: color-mix(in oklab, var(--ink) 38%, transparent);
     background-color: color-mix(in oklab, var(--glass) calc(var(--glass-fill) + 8%), transparent);
   }
+  &:active {
+    transform: scale(0.985);
+  }
+}
+
+/* 字号层级：字号、字重、行距、字距成套给，不只靠放大字号 */
+@utility title-1 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.016em;
+}
+@utility title-2 {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.008em;
 }
 
 @utility input {
@@ -345,7 +410,10 @@
   }
 }
 @utility btn {
-  @apply inline-flex cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 py-2 text-sm font-medium leading-5 transition active:scale-[.97] disabled:pointer-events-none disabled:opacity-45;
+  @apply inline-flex cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 py-2 text-sm font-medium leading-5 transition active:scale-[.96] disabled:pointer-events-none disabled:opacity-45;
+  /* 反馈在按下的那一刻：缩一下，松手按弹簧弹回 */
+  transition-duration: var(--dur-spring-fast);
+  transition-timing-function: var(--ease-spring-fast);
 }
 @utility btn-primary {
   @apply btn bg-ink text-paper shadow-[0_8px_18px_-10px_var(--ink)] hover:bg-ink/85;
@@ -361,37 +429,146 @@
 }
 /* 筛选标签：未选是一枚小玻璃，选中是实心 */
 @utility chip {
-  @apply cursor-pointer select-none whitespace-nowrap rounded-full bg-surface px-3 py-1 text-xs text-slate-600 ring-1 ring-line transition hover:text-ink hover:ring-ink/30 active:scale-[.97];
+  @apply cursor-pointer select-none whitespace-nowrap rounded-full bg-surface px-3 py-1 text-xs text-slate-600 ring-1 ring-line transition hover:text-ink hover:ring-ink/30 active:scale-[.96];
+  transition-duration: var(--dur-spring-fast);
+  transition-timing-function: var(--ease-spring-fast);
 }
 @utility chip-on {
-  @apply cursor-pointer select-none whitespace-nowrap rounded-full bg-ink px-3 py-1 text-xs text-paper ring-1 ring-ink transition active:scale-[.97];
+  @apply cursor-pointer select-none whitespace-nowrap rounded-full bg-ink px-3 py-1 text-xs text-paper ring-1 ring-ink transition active:scale-[.96];
+  transition-duration: var(--dur-spring-fast);
+  transition-timing-function: var(--ease-spring-fast);
 }
 /* 小号状态标记（优先级、分类、标签） */
 @utility tag {
   @apply rounded-md bg-ink/10 px-1.5 py-0.5 text-xs text-slate-600;
 }
 
-/* 弹窗出现：背景淡入，面板轻轻上浮 */
-.modal-backdrop { animation: fade-in .18s ease-out; }
-.modal-panel { animation: pop-in .2s cubic-bezier(.2, .8, .3, 1); }
-@keyframes fade-in { from { opacity: 0; } }
-@keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+/*
+ * 弹窗：背景淡入，面板从略小、略低的位置按弹簧"长"出来。
+ * 用 transition + @starting-style 而不是 @keyframes：过渡可以被打断，中途有新变化会从当前样子直接转向。
+ * 退场在 Modal.tsx 里（沿同一条路缩回去），比进场快。
+ */
+.modal-backdrop {
+  backdrop-filter: blur(6px);
+  transition: opacity 0.2s ease-out, backdrop-filter 0.3s ease-out;
+  @starting-style {
+    opacity: 0;
+    backdrop-filter: blur(0);
+  }
+}
+.modal-panel {
+  transition:
+    transform var(--dur-spring) var(--ease-spring),
+    opacity 0.18s ease-out;
+  @starting-style {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
 
-/* 右侧面板（AI 助手）：从右边滑进来 */
-.side-panel { animation: slide-in .22s cubic-bezier(.2, .8, .3, 1); }
-@keyframes slide-in { from { opacity: 0; transform: translateX(24px); } }
+/* 小浮层（AI 菜单、播放列表、团子的菜单）：从触发它的按钮那一侧长出来。transform-origin 由各处自己给 */
+.pop {
+  transition:
+    transform var(--dur-spring-fast) var(--ease-spring-fast),
+    opacity 0.14s ease-out;
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+/* 右侧面板（AI 助手）：从右边整块滑进来，关的时候原路滑回右边（SidePanel.tsx） */
+.side-panel {
+  transition: transform var(--dur-spring) var(--ease-spring);
+  @starting-style {
+    transform: translateX(calc(100% + 24px));
+  }
+}
+
+/* 分段按钮 / 导航里滑动的选中底色（Glider.tsx）：薄材质，比所在的面亮一档 */
+.glider {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.22);
+  transition:
+    transform var(--dur-spring) var(--ease-spring),
+    width var(--dur-spring) var(--ease-spring),
+    height var(--dur-spring) var(--ease-spring),
+    opacity 0.15s;
+}
 
 /* 屏幕够宽时，右侧面板像侧边栏一样占一栏：页面内容和播放条往左让出 420px + 留白，不被挡住。
    写在 @layer 外面，才压得过 Tailwind 的 right-3、mx-auto 这些工具类 */
 @media (min-width: 1400px) {
   html[data-side-panel] .side-panel-room { margin-right: 432px; }
   html[data-side-panel] [data-music-player] { right: 444px; }
+  /* 让位和面板滑进滑出用同一条弹簧，两边像连在一起动 */
+  .side-panel-room { transition: margin-right var(--dur-spring) var(--ease-spring); }
 }
 
 /* 切换页面时内容淡入 */
 /* 只淡入、不位移：带位移的话每次换页内容都会跳一下 */
 .page-enter { animation: fade-in .2s ease-out; }
+@keyframes fade-in { from { opacity: 0; } }
 
+/*
+ * 顶部那一条（倒计时、AI 按钮）停在页面上方，内容从它下面滚过去。
+ * 不画分隔线：只在内容真的滚到它下面时，用一层由实到虚的模糊把内容"化"进去。
+ */
+.top-edge::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -18px;
+  z-index: -1;
+  pointer-events: none;
+  backdrop-filter: blur(14px);
+  mask-image: linear-gradient(to bottom, black 45%, transparent);
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+@media (min-width: 768px) {
+  html[data-scrolled] .top-edge::before { opacity: 1; }
+}
+
+/* 主题切换（黄昏 ↔ 晨曦）：整页交叉淡化，不让亮度一下子跳变（theme.ts 用 View Transition 触发） */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+  animation-timing-function: ease-out;
+}
+
+/*
+ * 减少动态效果：不是什么都不动，而是把"移动"换成"淡入淡出"。
+ * 位移、缩放、弹簧都去掉，颜色和透明度的变化保留（它们帮助理解发生了什么）。
+ */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  .modal-panel, .side-panel, .pop {
+    transition: opacity 0.15s ease-out !important;
+    @starting-style { transform: none; }
+  }
+  .glider, .side-panel-room { transition: opacity 0.15s !important; }
+  .card-link:active, input[type="checkbox"]:active { transform: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .15s !important; }
+}
+
+/* 减少透明度：玻璃变得几乎不透，去掉模糊 */
+@media (prefers-reduced-transparency: reduce) {
+  :root, :root[data-theme="dark"] {
+    --glass-fill: 92% !important;
+    --shell-extra: 6%;
+    --blur-thick: none;
+    --blur-regular: none;
+    --blur-thin: none;
+  }
+}
+
+/* 增强对比度：边缘和分隔线加深，面板更实 */
+@media (prefers-contrast: more) {
+  :root { --edge: rgb(22 32 46 / 0.45); --line: rgb(22 32 46 / 0.3); --glass-fill: 88% !important; }
+  :root[data-theme="dark"] { --edge: rgb(255 255 255 / 0.5); --line: rgb(255 255 255 / 0.32); }
 }

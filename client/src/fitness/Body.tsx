@@ -6,6 +6,7 @@ import Modal, { ErrorText } from "../components/Modal";
 import { confirmDialog } from "../components/Confirm";
 import { ChartCard, LineChart, md } from "./charts";
 import { num, type TabProps } from "./data";
+import Glider from "../components/Glider";
 
 /** 体重和围度：上面快速记一条（同一天再记就是修改），中间是变化曲线，下面是历史 */
 type Draft = { date: string; weight: string; waist: string; body_fat: string; note: string };
@@ -118,7 +119,7 @@ export default function BodyTab({ overview, reload }: TabProps) {
     .map((b) => ({ date: b.date, value: b[metric] as number }))
     .reverse();
   const change = points.length > 1 ? Math.round((points[points.length - 1].value - points[0].value) * 10) / 10 : null;
-  const pill = (on: boolean) => `cursor-pointer rounded-md px-2 py-0.5 transition ${on ? "bg-surface shadow-sm" : "text-slate-600 hover:text-ink"}`;
+  const pill = (on: boolean) => `cursor-pointer rounded-md px-2 py-0.5 transition ${on ? "text-ink" : "text-slate-600 hover:text-ink"}`;
 
   return (
     <div className="space-y-4">
@@ -141,6 +142,7 @@ export default function BodyTab({ overview, reload }: TabProps) {
           action={
             <div className="flex flex-wrap gap-2 text-xs">
               <div className="flex rounded-lg bg-ink/6 p-0.5" role="radiogroup" aria-label="看哪一项">
+                <Glider />
                 {METRICS.map((m) => (
                   <button
                     key={m.key}
@@ -157,6 +159,7 @@ export default function BodyTab({ overview, reload }: TabProps) {
                 ))}
               </div>
               <div className="flex rounded-lg bg-ink/6 p-0.5" role="radiogroup" aria-label="时间范围">
+                <Glider />
                 {RANGES.map((r) => (
                   <button
                     key={r}

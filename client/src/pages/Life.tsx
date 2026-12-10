@@ -5,6 +5,7 @@ import { api, type Expense, type LifeItem, today } from "../api";
 import Modal, { ErrorText, PageHeader } from "../components/Modal";
 import { confirmDialog } from "../components/Confirm";
 import { AnimatedUl } from "../components/Animated";
+import Glider from "../components/Glider";
 
 const LIFE_CATS = ["购物", "健康", "家务", "社交", "学习", "其他"];
 const EXP_CATS = ["餐饮", "交通", "购物", "居住", "娱乐", "医疗", "工资", "其他"];
@@ -17,10 +18,12 @@ export default function Life() {
         title="生活"
         action={
           <div className="flex rounded-xl bg-ink/6 p-1 text-sm">
+            <Glider />
             {(["list", "money"] as const).map((k) => (
               <button
                 key={k}
-                className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 transition ${tab === k ? "bg-surface shadow-sm" : "text-slate-600 hover:text-ink"}`}
+                aria-pressed={tab === k}
+                className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 transition ${tab === k ? "text-ink" : "text-slate-600 hover:text-ink"}`}
                 onClick={() => setTab(k)}
               >
                 {k === "list" ? <><ListChecks className="size-4" /> 生活清单</> : <><Wallet className="size-4" /> 记账</>}
@@ -251,11 +254,13 @@ function Money() {
         <Modal title={editing.id ? "编辑记录" : "记一笔"} onClose={() => setEditing(null)}>
           <form onSubmit={save} className="space-y-3">
             <div className="flex rounded-xl bg-ink/6 p-1 text-sm">
+              <Glider />
               {(["expense", "income"] as const).map((t) => (
                 <button
                   type="button"
                   key={t}
-                  className={`flex-1 cursor-pointer rounded-lg py-1.5 transition ${editing.draft.type === t ? "bg-surface shadow-sm" : "text-slate-500"}`}
+                  aria-pressed={editing.draft.type === t}
+                  className={`flex-1 cursor-pointer rounded-lg py-1.5 transition ${editing.draft.type === t ? "text-ink" : "text-slate-500"}`}
                   onClick={() => set("type", t)}
                 >
                   {t === "expense" ? "支出" : "收入"}

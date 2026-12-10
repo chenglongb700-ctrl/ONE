@@ -8,6 +8,7 @@ import { confirmDialog } from "../components/Confirm";
 import { DROPPED_EVENT } from "../components/DropZone";
 import { useMusic } from "../music/MusicContext";
 import { hostOf, normalizeUrl } from "../url";
+import Glider from "../components/Glider";
 
 const KINDS: Record<FavoriteKind, { label: string; icon: LucideIcon }> = {
   text: { label: "摘录", icon: Quote },
@@ -248,13 +249,14 @@ export default function Favorites() {
               <input className="input pl-9" placeholder="搜索标题、内容、出处、标签…" value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
             <div className="flex rounded-xl bg-ink/6 p-1 text-sm" role="radiogroup" aria-label="收藏的种类">
+              <Glider />
               {([null, "text", "image", "video"] as const).map((k) => (
                 <button
                   key={k ?? "all"}
                   role="radio"
                   aria-checked={kind === k}
                   onClick={() => setKind(k)}
-                  className={`cursor-pointer rounded-lg px-3 py-1 transition ${kind === k ? "bg-surface shadow-sm" : "text-slate-600 hover:text-ink"}`}
+                  className={`cursor-pointer rounded-lg px-3 py-1 transition ${kind === k ? "text-ink" : "text-slate-600 hover:text-ink"}`}
                 >
                   {k ? KINDS[k].label : "全部"}
                 </button>
@@ -512,6 +514,7 @@ export default function Favorites() {
             {/* 种类只能在新建时选；已有的收藏不能从摘录变成图片 */}
             {!editing.id && (
               <div className="flex rounded-xl bg-ink/6 p-1 text-sm" role="radiogroup" aria-label="收藏的种类">
+                <Glider />
                 {(Object.keys(KINDS) as FavoriteKind[]).map((k) => {
                   const K = KINDS[k];
                   return (
@@ -521,7 +524,7 @@ export default function Favorites() {
                       role="radio"
                       aria-checked={editing.draft.kind === k}
                       onClick={() => switchKind(k)}
-                      className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 transition ${editing.draft.kind === k ? "bg-surface shadow-sm" : "text-slate-500 hover:text-ink"}`}
+                      className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 transition ${editing.draft.kind === k ? "text-ink" : "text-slate-500 hover:text-ink"}`}
                     >
                       <K.icon className="size-4" /> {K.label}
                     </button>

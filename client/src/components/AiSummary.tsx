@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { RefreshCw, Sparkles } from "lucide-react";
 import { api, isAbort } from "../api";
 import Modal from "./Modal";
+import Glider from "./Glider";
 
 /**
  * AI 总结：一个按钮，点开是弹窗——选"每日 / 每周 / 每月"，按一下就让模型写一份总结。
@@ -118,8 +119,9 @@ function SummaryDialog({ kind, onClose }: { kind: Kind; onClose: () => void }) {
     <Modal title={TEXT[kind].title} onClose={onClose} wide>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="flex rounded-xl bg-ink/6 p-1 text-sm" role="radiogroup" aria-label="总结哪段时间">
+          <Glider />
           {PERIODS.map((x) => (
-            <button key={x.key} role="radio" aria-checked={period === x.key} disabled={busy} onClick={() => setPeriod(x.key)} className={`cursor-pointer rounded-lg px-3.5 py-1 transition disabled:cursor-default ${period === x.key ? "bg-surface font-medium shadow-sm" : "text-slate-600 hover:text-ink"}`}>
+            <button key={x.key} role="radio" aria-checked={period === x.key} disabled={busy} onClick={() => setPeriod(x.key)} className={`cursor-pointer rounded-lg px-3.5 py-1 transition disabled:cursor-default ${period === x.key ? "font-medium text-ink" : "text-slate-600 hover:text-ink"}`}>
               {x.label}
             </button>
           ))}

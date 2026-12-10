@@ -68,5 +68,8 @@
 .pet-jelly { transform-origin: 50% 60%; }
 
 /* 气泡和菜单出现 */
-.pet-pop { animation: pet-pop .2s cubic-bezier(.2, .8, .3, 1); }
-@keyframes pet-pop { from { opacity: 0; transform: translateY(6px) scale(.96); } }
+/* 菜单从团子那一侧长出来（transform-origin 由 Pet.tsx 按菜单在团子上方还是下方给），可被打断 */
+.pet-pop {
+  transition: transform var(--dur-spring-fast) var(--ease-spring-fast), opacity .14s ease-out;
+  @starting-style { opacity: 0; transform: translateY(6px) scale(.94); }
+}

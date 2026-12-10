@@ -8,6 +8,7 @@ import { BarChart, ChartCard, md } from "./charts";
 import type { TabProps } from "./data";
 import { FOODS, foodAmount, foodKcal, type Food } from "./foods";
 import { plan } from "./math";
+import Glider from "../components/Glider";
 
 /** 饮食：按天看，分四餐；添加时从内置食物或自己记过的里面选，也可以手填 */
 const MEALS: { key: Meal; label: string }[] = [
@@ -87,8 +88,9 @@ function AddDialog({ date, meal: meal0, mine, onClose, onAdded }: { date: string
       <form onSubmit={save} className="space-y-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex rounded-xl bg-ink/6 p-1 text-sm" role="radiogroup" aria-label="哪一餐">
+            <Glider />
             {MEALS.map((m) => (
-              <button key={m.key} type="button" role="radio" aria-checked={meal === m.key} onClick={() => setMeal(m.key)} className={`cursor-pointer rounded-lg px-3 py-1 transition ${meal === m.key ? "bg-surface font-medium shadow-sm" : "text-slate-600 hover:text-ink"}`}>
+              <button key={m.key} type="button" role="radio" aria-checked={meal === m.key} onClick={() => setMeal(m.key)} className={`cursor-pointer rounded-lg px-3 py-1 transition ${meal === m.key ? "font-medium text-ink" : "text-slate-600 hover:text-ink"}`}>
                 {m.label}
               </button>
             ))}

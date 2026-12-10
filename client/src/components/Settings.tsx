@@ -9,6 +9,7 @@ import { useMusic } from "../music/MusicContext";
 import { shrinkWallpaper } from "../wallpaper";
 import { PET_COLORS, PET_SCALE, petPalette, setPetPrefs, usePetPrefs, type PetColor } from "../pet/prefs";
 import { ACCENTS, GLASS_RANGE, setAccent, setGlass, setThemePref, useTheme, type Accent, type ThemePref } from "../theme";
+import Glider from "./Glider";
 
 const THEME_OPTIONS: { key: ThemePref; label: string; icon: LucideIcon }[] = [
   { key: "dark", label: "黄昏", icon: Moon },
@@ -120,13 +121,14 @@ export default function Settings({ onClose, onLogout }: { onClose: () => void; o
         <Section title="外观">
           <Row label="主题" hint="黄昏是深色，晨曦是浅色">
             <div className="flex rounded-xl bg-ink/6 p-1 text-sm" role="radiogroup" aria-label="主题">
+              <Glider />
               {THEME_OPTIONS.map((o) => (
                 <button
                   key={o.key}
                   role="radio"
                   aria-checked={pref === o.key}
                   onClick={() => setThemePref(o.key)}
-                  className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 transition ${pref === o.key ? "bg-surface shadow-sm" : "text-slate-600 hover:text-ink"}`}
+                  className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 transition ${pref === o.key ? "text-ink" : "text-slate-600 hover:text-ink"}`}
                 >
                   <o.icon className="size-4" />
                   {o.label}

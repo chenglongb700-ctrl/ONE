@@ -11,6 +11,7 @@ import CountdownCorner from "./Countdown";
 import DropZone from "./DropZone";
 import { Mark, Wordmark } from "./Brand";
 import Settings from "./Settings";
+import Glider from "./Glider";
 import Pet from "../pet/Pet";
 
 export const MODULES: Record<string, { label: string; icon: LucideIcon }> = {
@@ -62,6 +63,21 @@ export default function Layout() {
     return () => window.removeEventListener(DATA_CHANGED_EVENT, bump);
   }, []);
 
+  // 页面滚动后，顶部那一条下面才出现模糊过渡（index.css 的 .top-edge）
+  useEffect(() => {
+    const root = document.documentElement;
+    const onScroll = () => {
+      if (window.scrollY > 4) root.dataset.scrolled = "";
+      else delete root.dataset.scrolled;
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      delete root.dataset.scrolled;
+    };
+  }, []);
+
   const onLogout = async () => {
     await logout();
     navigate("/login");
@@ -78,6 +94,8 @@ export default function Layout() {
         {/* 手机上图标一排放不下时可以左右滑 */}
         {/* 窗口不够高时，电脑上这一列自己上下滚，底下的账号一栏始终看得见 */}
         <nav ref={navRef} className="flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] md:-mx-1 md:min-h-0 md:flex-1 md:flex-col md:items-stretch md:gap-0 md:overflow-y-auto md:overflow-x-visible md:px-1" aria-label="主导航">
+          {/* 选中的那一项的底色：换页时从旧位置滑到新位置 */}
+          <Glider />
           {NAV_GROUPS.map((g, gi) => (
             <div key={g.label} className="contents md:block" role="group" aria-label={g.label}>
               {/* 组与组之间：手机上是一道细竖线，电脑上是一行小标题 */}
@@ -95,8 +113,8 @@ export default function Layout() {
                       end={to === "/"}
                       title={m.label}
                       className={({ isActive }) =>
-                        `group relative flex shrink-0 items-center gap-3 rounded-[10px] px-2 py-2 text-sm transition md:px-2.5 ${
-                          isActive ? "bg-surface font-medium text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]" : "text-slate-600 hover:bg-ink/8 hover:text-ink"
+                        `group relative flex shrink-0 items-center gap-3 rounded-[10px] px-2 py-2 text-sm transition active:scale-[.97] md:px-2.5 ${
+                          isActive ? "font-medium text-ink" : "text-slate-600 hover:bg-ink/6 hover:text-ink"
                         }`
                       }
                     >
@@ -140,13 +158,13 @@ export default function Layout() {
       {/* side-panel-room：右侧的 AI 面板打开时，宽屏上给它让出位置（见 index.css） */}
       <div className="side-panel-room mx-auto flex w-full min-w-0 max-w-6xl flex-1 flex-col">
         {/* 右上角的倒计时放在换页时会重建的 main 外面：换页面不闪、不重新读数据 */}
-        <div className="flex items-center justify-end gap-2 px-4 pt-3 md:px-8 md:pt-4">
+        <div className="top-edge relative z-30 flex items-center justify-end gap-2 px-4 pb-2 pt-3 md:sticky md:top-0 md:px-8 md:pt-4">
           <div className="min-w-0">
             <CountdownCorner />
           </div>
           <AiMenu />
         </div>
-        <main key={`${location.pathname}#${dataVersion}`} className="page-enter w-full min-w-0 flex-1 p-4 pb-24 pt-2 md:px-8 md:pb-28 md:pt-2">
+        <main key={`${location.pathname}#${dataVersion}`} className="page-enter w-full min-w-0 flex-1 p-4 pb-24 pt-0 md:px-8 md:pb-28 md:pt-0">
           <Outlet />
         </main>
       </div>

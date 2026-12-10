@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { api, type TrendingRepo } from "../api";
 import { PageHeader } from "../components/Modal";
 import { DROPPED_EVENT } from "../components/DropZone";
+import Glider from "../components/Glider";
 
 type Data = {
   /** 这份榜单是哪一天的；一份都还没有时为 null */
@@ -147,13 +148,14 @@ export default function Trending() {
         <div className="mb-5 space-y-3">
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex rounded-xl bg-ink/6 p-1 text-sm" role="radiogroup" aria-label="排列方式">
+              <Glider />
               {(
                 [
                   ["category", "按分类"],
                   ["rank", "按热度"],
                 ] as const
               ).map(([v, label]) => (
-                <button key={v} role="radio" aria-checked={view === v} onClick={() => setView(v)} className={`cursor-pointer rounded-lg px-3 py-1 transition ${view === v ? "bg-surface shadow-sm" : "text-slate-600 hover:text-ink"}`}>
+                <button key={v} role="radio" aria-checked={view === v} onClick={() => setView(v)} className={`cursor-pointer rounded-lg px-3 py-1 transition ${view === v ? "text-ink" : "text-slate-600 hover:text-ink"}`}>
                   {label}
                 </button>
               ))}

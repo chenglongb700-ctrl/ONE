@@ -486,7 +486,7 @@ export default function Pet() {
   const mood: Mood = asleep ? "sleep" : aiBusy > 0 ? "think" : (tempMood ?? "idle");
   const c = petPalette(prefs);
   // 气泡和菜单放在团子上方（太靠上时放下方），靠哪边对齐看团子在左半边还是右半边
-  const float = `absolute ${nearTop ? "top-full mt-2" : "bottom-full mb-2"} ${onRightHalf ? "right-0" : "left-0"}`;
+  const float = `absolute ${nearTop ? "top-full mt-2" : "bottom-full mb-2"} ${onRightHalf ? "right-0" : "left-0"} ${nearTop ? (onRightHalf ? "origin-top-right" : "origin-top-left") : onRightHalf ? "origin-bottom-right" : "origin-bottom-left"}`;
 
   return (
     <div ref={root} className={`fixed z-[45] ${asleep ? "pet-sleeping" : ""}`} style={{ right: pos.right + shift, bottom: pos.bottom, width: size, height: size, transition: fly ? "none" : "right .3s ease" }}>

@@ -51,11 +51,11 @@ export default function AiMenu() {
 
   return (
     <div ref={box} className="relative shrink-0">
-      <button className="flex h-[34px] cursor-pointer items-center gap-1.5 rounded-full bg-surface px-3 text-sm ring-1 ring-line transition hover:ring-ink/30" onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open}>
+      <button className="flex h-[34px] cursor-pointer items-center gap-1.5 rounded-full bg-surface px-3 text-sm ring-1 ring-line transition hover:ring-ink/30 active:scale-[.96]" onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open}>
         <Sparkles className="size-3.5 text-brand" /> AI
       </button>
       {open && (
-        <div role="menu" className="glass-strong modal-panel absolute right-0 top-[calc(100%+6px)] z-40 w-60 rounded-2xl p-1.5">
+        <div role="menu" className="glass-strong pop absolute right-0 origin-top-right top-[calc(100%+6px)] z-40 w-60 rounded-2xl p-1.5">
           {page && (
             <>
               <button role="menuitem" className={item} onClick={() => pick("page")}>

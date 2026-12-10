@@ -9,6 +9,7 @@ import FoodTab from "../fitness/Food";
 import OverviewTab from "../fitness/Overview";
 import StrengthTab from "../fitness/Strength";
 import WorkoutsTab from "../fitness/Workouts";
+import Glider from "../components/Glider";
 
 /**
  * 健身（减脂）：概览、体重、饮食、运动、力量五个标签。
@@ -38,8 +39,9 @@ export default function Fitness() {
         sub="记体重、饮食和运动，看着数字一点点往下走"
         action={
           <div className="flex max-w-full overflow-x-auto rounded-xl bg-ink/6 p-1 text-sm [scrollbar-width:none]" role="tablist" aria-label="健身的几个部分">
+            <Glider />
             {TABS.map((t) => (
-              <button key={t.key} role="tab" aria-selected={tab === t.key} className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 transition ${tab === t.key ? "bg-surface shadow-sm" : "text-slate-600 hover:text-ink"}`} onClick={() => setTab(t.key)}>
+              <button key={t.key} role="tab" aria-selected={tab === t.key} className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 transition ${tab === t.key ? "text-ink" : "text-slate-600 hover:text-ink"}`} onClick={() => setTab(t.key)}>
                 <t.icon className="size-4" /> {t.label}
               </button>
             ))}

@@ -7,6 +7,7 @@ import { SummaryText, type Summary, type SummaryState } from "../components/AiSu
 import { ChartCard, LineChart, md } from "./charts";
 import type { Measure, TabProps } from "./data";
 import { ACTIVITY, bmiLabel, daysToGoal, plan, type Activity, type Profile, type Sex } from "./math";
+import Glider from "../components/Glider";
 
 const addDays = (n: number) => {
   const d = new Date();
@@ -57,8 +58,9 @@ export function ProfileForm({ profile, onSaved, onCancel, withBody = false }: { 
         <div>
           <span className="label">性别</span>
           <div className="flex rounded-[10px] bg-ink/6 p-1 text-sm" role="radiogroup" aria-label="性别">
+            <Glider />
             {(["male", "female"] as const).map((s) => (
-              <button key={s} type="button" role="radio" aria-checked={d.sex === s} onClick={() => set("sex", s)} className={`flex-1 cursor-pointer rounded-lg py-1 transition ${d.sex === s ? "bg-surface font-medium shadow-sm" : "text-slate-600 hover:text-ink"}`}>
+              <button key={s} type="button" role="radio" aria-checked={d.sex === s} onClick={() => set("sex", s)} className={`flex-1 cursor-pointer rounded-lg py-1 transition ${d.sex === s ? "font-medium text-ink" : "text-slate-600 hover:text-ink"}`}>
                 {s === "male" ? "男" : "女"}
               </button>
             ))}
@@ -421,6 +423,7 @@ export default function OverviewTab({ overview: o, reload, goto }: TabProps & { 
         readout={hover !== null && points[hover] ? `${md(points[hover].date)} ${points[hover].value} 公斤` : ""}
         action={
           <div className="flex rounded-lg bg-ink/6 p-0.5 text-xs" role="radiogroup" aria-label="时间范围">
+            <Glider />
             {([30, 90, 180] as const).map((r) => (
               <button
                 key={r}
@@ -430,7 +433,7 @@ export default function OverviewTab({ overview: o, reload, goto }: TabProps & { 
                   setRange(r);
                   setHover(null);
                 }}
-                className={`cursor-pointer rounded-md px-2 py-0.5 transition ${range === r ? "bg-surface shadow-sm" : "text-slate-600 hover:text-ink"}`}
+                className={`cursor-pointer rounded-md px-2 py-0.5 transition ${range === r ? "text-ink" : "text-slate-600 hover:text-ink"}`}
               >
                 {r} 天
               </button>

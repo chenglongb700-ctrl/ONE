@@ -63,7 +63,13 @@ function apply() {
   else root.style.setProperty("--glass-fill", `${glass}%`);
   listeners.forEach((fn) => fn());
 }
-mq.addEventListener("change", apply);
+/** 亮暗切换时整页交叉淡化（浏览器支持 View Transition 时），避免亮度一下子跳变 */
+function applyFaded() {
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  if (doc.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && document.visibilityState === "visible") doc.startViewTransition(apply);
+  else apply();
+}
+mq.addEventListener("change", applyFaded);
 apply();
 
 function saveLook() {
@@ -83,7 +89,7 @@ export function setThemePref(next: ThemePref) {
   } catch {
     /* 同上 */
   }
-  apply();
+  applyFaded();
 }
 
 export function setAccent(next: Accent) {

@@ -171,7 +171,7 @@ export default function PlayerBar() {
       <div data-music-player className="fixed inset-x-0 bottom-0 z-40 md:bottom-3 md:left-[15.5rem] md:right-3">
         {panel && (
           <div className="absolute bottom-full right-0 w-full px-2 pb-2 md:w-[26rem] md:px-0">
-            <section className="modal-panel glass-strong flex max-h-[min(60vh,30rem)] flex-col overflow-hidden rounded-[24px]">
+            <section className="pop glass-strong flex max-h-[min(60vh,30rem)] origin-bottom-right flex-col overflow-hidden rounded-[24px]">
               <header className="flex items-center gap-1 border-b border-line p-2">
                 {(["list", "lyrics"] as const).map((k) => (
                   <button
